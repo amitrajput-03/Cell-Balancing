@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Labs - Cell Balancing Control Strategies: Active vs Passive</title>
+  <style>
+    :root {
+      --vlab-blue: #2c729e;
+      --vlab-orange: #f26522;
+      --vlab-dark: #222222;
+      --vlab-muted: #555555;
+      --vlab-border: #e0e0e0;
+      --vlab-bg: #ffffff;
+      --vlab-sidebar-bg: #fafafa;
+      --active-green: #16a34a;
+      --passive-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--vlab-bg);
+      color: var(--vlab-dark);
+      line-height: 1.6;
+    }
+
+    /* Top Header matching Virtual Labs UI */
+    .top-header {
+      display: flex;
+      align-items: center;
+      height: 68px;
+      background: #fff;
+      border-bottom: 5px solid var(--vlab-orange);
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .hamburger-btn {
+      font-size: 24px;
+      color: #666;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--vlab-border);
+      padding: 15px 20px 15px 5px;
+      margin-right: 18px;
+      cursor: pointer;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--vlab-blue);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e8f5e9 50%, #e3f2fd 50%);
+      font-weight: bold;
+      color: #689f38;
+      font-size: 18px;
+    }
+
+    .logo-text-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .logo-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--vlab-blue);
+    }
+
+    .logo-title span {
+      color: #8bc34a;
+      font-weight: 400;
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      padding: 16px 24px 10px 24px;
+      font-size: 20px;
+      color: var(--vlab-blue);
+    }
+
+    .breadcrumb-bar span.sep {
+      color: #777;
+      margin: 0 6px;
+      font-size: 16px;
+    }
+
+    /* Main Layout */
+    .main-container {
+      display: flex;
+      min-height: calc(100vh - 115px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      min-width: 230px;
+      border-right: 1px solid var(--vlab-border);
+      background: var(--vlab-bg);
+      padding-top: 10px;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      display: none;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      padding: 12px 24px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--vlab-blue);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background-color: #f3f8fb;
+    }
+
+    .nav-item.active {
+      color: var(--vlab-orange);
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      padding: 20px 45px 60px 45px;
+      max-width: 1150px;
+    }
+
+    .exp-header {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--vlab-blue);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--vlab-border);
+      margin-bottom: 26px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease-in;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2.sec-title {
+      color: var(--vlab-blue);
+      font-size: 21px;
+      margin: 20px 0 10px 0;
+      border-left: 4px solid var(--vlab-orange);
+      padding-left: 10px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      font-size: 16px;
+      color: #2b2b2b;
+    }
+
+    ul, ol {
+      margin: 10px 0 18px 24px;
+      font-size: 16px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* Comparison Table */
+    table.vlab-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 15px;
+    }
+
+    table.vlab-table th, table.vlab-table td {
+      border: 1px solid #d5d5d5;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    table.vlab-table th {
+      background-color: var(--vlab-blue);
+      color: #fff;
+    }
+
+    table.vlab-table tr:nth-child(even) {
+      background-color: #f9fbfc;
+    }
+
+    /* Simulation Box */
+    .sim-wrapper {
+      border: 1px solid #d6e2ea;
+      border-radius: 10px;
+      background: #f8fbfd;
+      padding: 22px;
+      margin-top: 10px;
+    }
+
+    .sim-controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 8px;
+      border: 1px solid #e1e8ed;
+      margin-bottom: 20px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--vlab-blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #225a7d;
+    }
+
+    .btn-orange {
+      background: var(--vlab-orange);
+      color: #fff;
+    }
+
+    .btn-orange:hover {
+      background: #d95316;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--vlab-blue);
+      border: 1px solid var(--vlab-blue);
+    }
+
+    .btn-outline:hover {
+      background: #eef6fb;
+    }
+
+    .mode-switch {
+      display: flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--vlab-blue);
+    }
+
+    .mode-btn {
+      padding: 8px 14px;
+      border: none;
+      background: #fff;
+      color: var(--vlab-blue);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.selected {
+      background: var(--vlab-blue);
+      color: #fff;
+    }
+
+    /* Battery Cells Visual */
+    .cells-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .cell-card {
+      background: #fff;
+      border: 2px solid #d0dde5;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .cell-card.bleeding {
+      border-color: var(--passive-red);
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.25);
+    }
+
+    .cell-card.donating {
+      border-color: #2563eb;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .cell-card.receiving {
+      border-color: var(--active-green);
+      box-shadow: 0 0 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .battery-cap {
+      width: 34px;
+      height: 8px;
+      background: #64748b;
+      margin: 0 auto 2px auto;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .battery-body {
+      width: 74px;
+      height: 135px;
+      border: 3px solid #475569;
+      border-radius: 8px;
+      margin: 0 auto 10px auto;
+      position: relative;
+      overflow: hidden;
+      background: #f1f5f9;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .battery-fill {
+      width: 100%;
+      transition: height 0.25s ease, background-color 0.25s ease;
+    }
+
+    .cell-status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge-bleed { background: #fee2e2; color: #b91c1c; }
+    .badge-donate { background: #dbeafe; color: #1d4ed8; }
+    .badge-receive { background: #dcfce7; color: #15803d; }
+
+    .cell-slider {
+      width: 100%;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    /* Metrics Panel */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box {
+      background: #fff;
+      border: 1px solid #dce6ed;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #64748b;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--vlab-blue);
+      margin-top: 4px;
+    }
+
+    .sim-canvas-box {
+      background: #fff;
+      border: 1px solid #dce6ed;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #1e293b;
+    }
+
+    .quiz-opt {
+      display: block;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+      border: 1px solid transparent;
+    }
+
+    .quiz-opt:hover {
+      background: #f1f5f9;
+    }
+
+    .quiz-opt.correct-ans {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong-ans {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .score-banner {
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0c4a6e;
+      font-weight: 700;
+      font-size: 17px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* Feedback Form */
+    .feedback-form {
+      max-width: 550px;
+      background: #f9fbfc;
+      padding: 20px;
+      border: 1px solid #dce6ed;
+      border-radius: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    @media (max-width: 850px) {
+      .cells-grid, .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .content-area {
+        padding: 16px 20px;
+      }
+      .sidebar {
+        width: 180px;
+        min-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <button class="hamburger-btn" id="toggleSidebar" title="Toggle Menu">&#9776;</button>
+    <div class="logo-box">
+      <div class="logo-icon">VL</div>
+      <div class="logo-text-wrap">
+        <div class="logo-title">Virtual <span>Labs</span></div>
+        <div class="logo-sub">An MoE Govt of India Initiative</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    Electrical &amp; Electronics <span class="sep">&gt;</span> Battery Management Systems <span class="sep">&gt;</span> Experiments
+  </div>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Left Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <ul class="nav-list">
+        <li class="nav-item active" data-tab="aim">Aim</li>
+        <li class="nav-item" data-tab="theory">Theory</li>
+        <li class="nav-item" data-tab="pretest">Pretest</li>
+        <li class="nav-item" data-tab="procedure">Procedure</li>
+        <li class="nav-item" data-tab="simulation">Simulation</li>
+        <li class="nav-item" data-tab="posttest">Posttest</li>
+        <li class="nav-item" data-tab="references">References</li>
+        <li class="nav-item" data-tab="feedback">Feedback</li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-area">
+      <h1 class="exp-header">Cell Balancing Control Strategies: Active vs Passive</h1>
+
+      <!-- 1. AIM -->
+      <section id="aim" class="tab-section active">
+        <p>To study, simulate, and compare <strong>Passive Cell Balancing</strong> and <strong>Active Cell Balancing</strong> control strategies in a multi-cell Lithium-ion battery pack, analyzing voltage convergence, energy efficiency, and heat dissipation.</p>
+      </section>
+
+      <!-- 2. THEORY -->
+      <section id="theory" class="tab-section">
+        <h2 class="sec-title">1. Introduction to Cell Imbalance</h2>
+        <p>In Electric Vehicles (EVs) and energy storage systems, battery cells are connected in series to achieve high pack voltage. Due to slight variations in manufacturing tolerance, internal impedance, self-discharge rates, and temperature distribution, individual cells develop unequal State-of-Charge (SoC) and terminal voltages over time.</p>
+        <p>Without a Battery Management System (BMS) balancing circuit, the weakest cell hits the under-voltage cut-off early during discharge, and the strongest cell hits the over-voltage limit early during charging—reducing overall usable pack capacity.</p>
+
+        <h2 class="sec-title">2. Passive Cell Balancing Strategy</h2>
+        <p>Passive balancing uses a switched shunt resistor connected in parallel with each cell. The control algorithm identifies cells with higher voltage than the lowest cell (beyond a threshold $\Delta V_{th}$) and turns on their respective MOSFET switches to bleed excess energy as heat.</p>
+        <ul>
+          <li><strong>Control Law:</strong> If $V_i - V_{min} &gt; \Delta V_{th}$, activate bleed switch $S_i$.</li>
+          <li><strong>Power Dissipated:</strong> $P_{loss} = \sum \frac{V_i^2}{R_{bleed}}$</li>
+          <li><strong>Key Trait:</strong> Simple and low-cost, but wastes surplus energy as thermal heat and balances slowly.</li>
+        </ul>
+
+        <h2 class="sec-title">3. Active Cell Balancing Strategy</h2>
+        <p>Active balancing transfers charge directly from higher-SoC cells to lower-SoC cells using non-dissipative energy storage elements such as switched capacitors, inductors (buck-boost converters), or flyback transformers.</p>
+        <ul>
+          <li><strong>Control Law:</strong> Route charge from $V_{max}$ cell(s) to $V_{min}$ cell(s) until $|V_{max} - V_{min}| \le \Delta V_{th}$.</li>
+          <li><strong>Transfer Efficiency:</strong> Typically $85\%$ to $95\%$, preserving pack energy and minimizing heat generation.</li>
+        </ul>
+
+        <h2 class="sec-title">4. Comparison Summary</h2>
+        <table class="vlab-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Passive Balancing</th>
+              <th>Active Balancing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Energy Handling</td>
+              <td>Dissipates excess charge as heat</td>
+              <td>Redistributes charge to weaker cells</td>
+            </tr>
+            <tr>
+              <td>Energy Efficiency</td>
+              <td>Low (~70% – 80%)</td>
+              <td>High (~85% – 96%)</td>
+            </tr>
+            <tr>
+              <td>Balancing Speed</td>
+              <td>Slow (50 mA – 200 mA)</td>
+              <td>Fast (1 A – 5 A+)</td>
+            </tr>
+            <tr>
+              <td>Thermal Load</td>
+              <td>High (bleed resistors heat up)</td>
+              <td>Very Low</td>
+            </tr>
+            <tr>
+              <td>Hardware Cost &amp; Complexity</td>
+              <td>Low &amp; Simple</td>
+              <td>High &amp; Complex</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. PRETEST -->
+      <section id="pretest" class="tab-section">
+        <p>Answer the following <strong>10 multiple-choice questions</strong> to test your foundational knowledge before performing the simulation.</p>
+        <div id="pretest-container"></div>
+        <button class="btn btn-primary" onclick="gradeQuiz('pretest')">Submit Pretest</button>
+        <button class="btn btn-outline" onclick="resetQuiz('pretest')" style="margin-left:8px;">Reset</button>
+        <div id="pretest-score" class="score-banner"></div>
+      </section>
+
+      <!-- 4. PROCEDURE -->
+      <section id="procedure" class="tab-section">
+        <h2 class="sec-title">Step-by-Step Experiment Procedure</h2>
+        <ol>
+          <li>Navigate to the <strong>Simulation</strong> tab from the left sidebar.</li>
+          <li>Set initial cell voltages for <strong>Cell 1 to Cell 4</strong> (between <code>3.20 V</code> and <code>4.20 V</code>) using the sliders or click <strong>"Random Imbalance"</strong> to create a realistic mismatch.</li>
+          <li>Select <strong>Passive Balancing</strong> mode first and observe the initial Voltage Spread ($\Delta V = V_{max} - V_{min}$).</li>
+          <li>Click <strong>"Start Balancing"</strong> and observe how higher-voltage cells turn red (bleeding energy via resistors), lowering their voltage toward the lowest cell while heat loss increases.</li>
+          <li>Note the final balanced pack voltage, time taken, heat wasted, and balancing efficiency.</li>
+          <li>Click <strong>"Reset Same Initial State"</strong> to restore the exact same initial cell voltages.</li>
+          <li>Switch the control strategy to <strong>Active Balancing</strong> and click <strong>"Start Balancing"</strong>.</li>
+          <li>Observe how energy moves from high-voltage cells (blue) to low-voltage cells (green), bringing all cells to the average voltage with higher usable pack energy and minimal heat loss.</li>
+        </ol>
+      </section>
+
+      <!-- 5. SIMULATION -->
+      <section id="simulation" class="tab-section">
+        <div class="sim-wrapper">
+          <!-- Controls -->
+          <div class="sim-controls-top">
+            <div class="control-group">
+              <strong>Strategy:</strong>
+              <div class="mode-switch">
+                <button class="mode-btn selected" id="btnPassive" onclick="setMode('passive')">Passive (Bleed Resistor)</button>
+                <button class="mode-btn" id="btnActive" onclick="setMode('active')">Active (Charge Transfer)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <button class="btn btn-orange" id="startStopBtn" onclick="toggleSimulation()">Start Balancing</button>
+              <button class="btn btn-outline" onclick="resetToSavedInitial()">Reset Same State</button>
+              <button class="btn btn-primary" onclick="randomizeCells()">Random Imbalance</button>
+            </div>
+          </div>
+
+          <!-- 4 Battery Cells -->
+          <div class="cells-grid" id="cellsGrid"></div>
+
+          <!-- Live Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Voltage Spread (&Delta;V)</div>
+              <div class="metric-val" id="metricDelta">0.000 V</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pack Usable Energy</div>
+              <div class="metric-val" id="metricEnergy">0.0 Wh</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Heat Wasted</div>
+              <div class="metric-val" id="metricHeat" style="color:#dc2626;">0.00 Wh</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Balancing Efficiency</div>
+              <div class="metric-val" id="metricEff" style="color:#16a34a;">100%</div>
+            </div>
+          </div>
+
+          <!-- Real-Time Voltage Convergence Graph -->
+          <div class="sim-canvas-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; font-weight:600;">
+              <span>Real-Time Cell Voltage Convergence Plot (V vs Time)</span>
+              <span>
+                <span style="color:#ef4444;">&#9632; Cell 1</span> &nbsp;
+                <span style="color:#3b82f6;">&#9632; Cell 2</span> &nbsp;
+                <span style="color:#10b981;">&#9632; Cell 3</span> &nbsp;
+                <span style="color:#f59e0b;">&#9632; Cell 4</span>
+              </span>
+            </div>
+            <canvas id="voltageChart" width="900" height="190"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. POSTTEST -->
+      <section id="posttest" class="tab-section">
+        <p>Complete the <strong>10 post-experiment assessment questions</strong> based on your simulation observations.</p>
+        <div id="posttest-container"></div>
+        <button class="btn btn-primary" onclick="gradeQuiz('posttest')">Submit Posttest</button>
+        <button class="btn btn-outline" onclick="resetQuiz('posttest')" style="margin-left:8px;">Reset</button>
+        <div id="posttest-score" class="score-banner"></div>
+      </section>
+
+      <!-- 7. REFERENCES -->
+      <section id="references" class="tab-section">
+        <h2 class="sec-title">Books &amp; Technical References</h2>
+        <ul>
+          <li>Gregory L. Plett, <em>Battery Management Systems, Volume I &amp; II: Equivalent-Circuit Methods</em>, Artech House.</li>
+          <li>Andrea Davide, <em>Battery Management Systems for Large Lithium-Ion Battery Packs</em>, Artech House.</li>
+          <li>J. Cao, N. Schofield, and A. Emadi, "Battery balancing methods: A comprehensive review," <em>IEEE Vehicle Power and Propulsion Conference (VPPC)</em>.</li>
+          <li>M. Daowd et al., "Passive and active battery balancing comparison based on MATLAB simulation," <em>IEEE Vehicle Power and Propulsion Conference</em>.</li>
+        </ul>
+      </section>
+
+      <!-- 8. FEEDBACK -->
+      <section id="feedback" class="tab-section">
+        <h2 class="sec-title">Virtual Lab Experiment Feedback</h2>
+        <form class="feedback-form" onsubmit="submitFeedback(event)">
+          <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" required placeholder="Enter your name" />
+          </div>
+          <div class="form-group">
+            <label>Roll Number / Institute</label>
+            <input type="text" required placeholder="Enter roll number or college name" />
+          </div>
+          <div class="form-group">
+            <label>How easy was the simulation to understand?</label>
+            <select>
+              <option>Excellent - Very clear and engaging</option>
+              <option>Good - Easy to follow</option>
+              <option>Average - Needs more instructions</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Suggestions / Remarks</label>
+            <textarea rows="3" placeholder="Share your experience with this virtual lab..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-orange">Submit Feedback</button>
+          <p id="fbMsg" style="color:#16a34a; font-weight:600; margin-top:10px; display:none;">Thank you! Your feedback has been recorded.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ---------------- NAVIGATION LOGIC ---------------- */
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.tab-section');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById(item.dataset.tab).classList.add('active');
+        if (item.dataset.tab === 'simulation') drawChart();
+      });
+    });
+
+    document.getElementById('toggleSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+
+    /* ---------------- 10 PRETEST & 10 POSTTEST QUESTIONS ---------------- */
+    const quizData = {
+      pretest: [
+        {
+          q: "1. Why is cell balancing required in series-connected Lithium-ion battery packs?",
+          opts: [
+            "To increase the nominal voltage of a single cell",
+            "To correct voltage and SoC mismatches caused by manufacturing and temperature differences",
+            "To convert DC voltage directly into AC voltage",
+            "To eliminate the need for a battery charger"
+          ],
+          ans: 1
+        },
+        {
+          q: "2. What happens to excess energy in a passive cell balancing circuit?",
+          opts: [
+            "It is transferred to the lowest voltage cell",
+            "It is stored in a supercapacitor bank",
+            "It is dissipated as heat through a bleed resistor",
+            "It is fed back into the AC power grid"
+          ],
+          ans: 2
+        },
+        {
+          q: "3. Which electronic switch is most commonly used in passive balancing circuits?",
+          opts: ["MOSFET", "Thyristor (SCR)", "TRIAC", "Relay coil"],
+          ans: 0
+        },
+        {
+          q: "4. Which components are typically used in active cell balancing topologies?",
+          opts: [
+            "Only high-wattage carbon resistors",
+            "Capacitors, inductors, or transformers",
+            "Zener diodes and fuses only",
+            "Step-down AC transformers only"
+          ],
+          ans: 1
+        },
+        {
+          q: "5. What happens if one cell in a series string reaches full charge (4.2V) before the others without balancing?",
+          opts: [
+            "The other cells automatically jump to 4.2V",
+            "The BMS must stop charging early, leaving the pack undercharged",
+            "The battery capacity doubles",
+            "Internal resistance becomes zero"
+          ],
+          ans: 1
+        },
+        {
+          q: "6. Which balancing strategy has lower hardware cost and simpler circuit design?",
+          opts: [
+            "Multi-winding transformer active balancing",
+            "Switched-inductor active balancing",
+            "Passive bleed-resistor balancing",
+            "Bidirectional DC-DC active balancing"
+          ],
+          ans: 2
+        },
+        {
+          q: "7. In passive balancing, all cells are eventually brought down to match which cell?",
+          opts: [
+            "The cell with the highest voltage",
+            "The cell with the lowest voltage",
+            "Double the pack average voltage",
+            "Zero volts"
+          ],
+          ans: 1
+        },
+        {
+          q: "8. What is the typical balancing current range in standard passive BMS circuits?",
+          opts: ["50 mA to 200 mA", "10 A to 25 A", "50 A to 100 A", "1 µA to 5 µA"],
+          ans: 0
+        },
+        {
+          q: "9. Which parameter is commonly monitored by the BMS controller to trigger balancing?",
+          opts: [
+            "Cell terminal voltage and State of Charge (SoC)",
+            "Ambient air pressure",
+            "Vehicle tire speed",
+            "Coolant color"
+          ],
+          ans: 0
+        },
+        {
+          q: "10. What major thermal challenge is associated with passive cell balancing?",
+          opts: [
+            "Freezing of electrolyte",
+            "Localized heat generation in bleed resistors requiring thermal management",
+            "Magnetic core saturation",
+            "High-frequency EMI radiation"
+          ],
+          ans: 1
+        }
+      ],
+      posttest: [
+        {
+          q: "1. In the simulation, how did the final balanced cell voltage in Active Balancing compare to Passive Balancing for the same initial state?",
+          opts: [
+            "Active balancing resulted in a higher final balanced voltage (near pack average)",
+            "Passive balancing resulted in a higher final voltage",
+            "Both ended at 0 V",
+            "Active balancing lowered all cells below the minimum cell"
+          ],
+          ans: 0
+        },
+        {
+          q: "2. During Active Balancing in the simulation, what happened to the lowest-voltage cell?",
+          opts: [
+            "Its voltage dropped further",
+            "Its voltage remained completely unchanged",
+            "Its voltage increased by receiving energy from higher-voltage cells",
+            "It was disconnected permanently"
+          ],
+          ans: 2
+        },
+        {
+          q: "3. Why is 'Heat Wasted' significantly higher in Passive Balancing than in Active Balancing?",
+          opts: [
+            "Because passive balancing dissipates surplus energy through I²R losses in resistors",
+            "Because active balancing uses cooling fans",
+            "Because passive balancing runs at 1000 V",
+            "Because active balancing destroys excess charge"
+          ],
+          ans: 0
+        },
+        {
+          q: "4. Which balancing strategy is better suited for high-capacity Electric Vehicle (EV) battery packs where range and thermal limits are critical?",
+          opts: [
+            "Passive balancing only",
+            "Active balancing",
+            "No balancing at all",
+            "Manual fuse replacement"
+          ],
+          ans: 1
+        },
+        {
+          q: "5. What defines the stopping condition (convergence threshold) of a cell balancing control algorithm?",
+          opts: [
+            "When voltage spread ΔV = (Vmax - Vmin) falls within a small tolerance (e.g., ≤ 0.01 V)",
+            "When the pack temperature reaches 100°C",
+            "When all cells reach 0% SoC",
+            "When charging current exceeds 500 A"
+          ],
+          ans: 0
+        },
+        {
+          q: "6. In a switched-capacitor active balancing topology, how does charge move between non-adjacent cells?",
+          opts: [
+            "Through intermediate cells step-by-step via capacitor switching cycles",
+            "Directly through a resistor",
+            "Through wireless RF waves",
+            "It cannot move between non-adjacent cells"
+          ],
+          ans: 0
+        },
+        {
+          q: "7. What is a Hybrid Cell Balancing strategy?",
+          opts: [
+            "Using passive bleed resistors for small top-off trimming and active transfer for large imbalances",
+            "Using lead-acid and alkaline cells together",
+            "Balancing cells only once a year",
+            "Connecting all cells in parallel permanently"
+          ],
+          ans: 0
+        },
+        {
+          q: "8. Why can Active Balancing operate effectively during both charging and discharging states?",
+          opts: [
+            "Because it redistributes energy internally between cells without needing an external charger",
+            "Because resistors generate electricity during discharge",
+            "Because cell voltage becomes constant during discharge",
+            "It actually works only when the battery is disconnected"
+          ],
+          ans: 0
+        },
+        {
+          q: "9. What is the main trade-off when choosing Active Balancing over Passive Balancing?",
+          opts: [
+            "Higher BOM cost, larger PCB footprint, and more complex gate-drive/control logic",
+            "Lower energy efficiency",
+            "Higher resistor heat dissipation",
+            "Shorter battery cycle life"
+          ],
+          ans: 0
+        },
+        {
+          q: "10. Based on the simulation metrics, how does Active Balancing improve usable pack energy?",
+          opts: [
+            "By conserving surplus energy from strong cells and boosting weak cells instead of burning it as heat",
+            "By creating new chemical energy inside the electrolyte",
+            "By increasing the nominal voltage rating of the charger",
+            "By reducing the number of cells in series"
+          ],
+          ans: 0
+        }
+      ]
+    };
+
+    function renderQuiz(type) {
+      const container = document.getElementById(`${type}-container`);
+      container.innerHTML = quizData[type].map((item, qIdx) => `
+        <div class="quiz-card" id="${type}-card-${qIdx}">
+          <div class="quiz-q">${item.q}</div>
+          ${item.opts.map((opt, oIdx) => `
+            <label class="quiz-opt" id="${type}-opt-${qIdx}-${oIdx}">
+              <input type="radio" name="${type}-q-${qIdx}" value="${oIdx}" /> ${opt}
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz(type) {
+      let score = 0;
+      const list = quizData[type];
+      list.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="${type}-q-${qIdx}"]:checked`);
+        item.opts.forEach((_, oIdx) => {
+          const lbl = document.getElementById(`${type}-opt-${qIdx}-${oIdx}`);
+          lbl.classList.remove('correct-ans', 'wrong-ans');
+          if (oIdx === item.ans) lbl.classList.add('correct-ans');
+        });
+        if (selected) {
+          const val = parseInt(selected.value, 10);
+          if (val === item.ans) {
+            score++;
+          } else {
+            document.getElementById(`${type}-opt-${qIdx}-${val}`).classList.add('wrong-ans');
+          }
+        }
+      });
+      const banner = document.getElementById(`${type}-score`);
+      banner.style.display = 'block';
+      banner.textContent = `Your Score: ${score} / ${list.length} (${Math.round((score / list.length) * 100)}%)`;
+    }
+
+    function resetQuiz(type) {
+      renderQuiz(type);
+      const banner = document.getElementById(`${type}-score`);
+      banner.style.display = 'none';
+    }
+
+    renderQuiz('pretest');
+    renderQuiz('posttest');
+
+    /* ---------------- INTERACTIVE SIMULATION LOGIC ---------------- */
+    let mode = 'passive'; // 'passive' or 'active'
+    let running = false;
+    let timer = null;
+
+    // 4 Li-ion cells (3.20V to 4.20V), 10 Ah nominal capacity per cell
+    const CELL_CAP_AH = 10;
+    let savedInitial = [4.15, 3.85, 3.55, 3.95];
+    let voltages = [...savedInitial];
+    let cellStates = ['Idle', 'Idle', 'Idle', 'Idle'];
+    let heatWastedWh = 0;
+    let initialTotalWh = 0;
+    let history = [];
+
+    function voltageToSoC(v) {
+      return Math.max(0, Math.min(100, ((v - 3.20) / (4.20 - 3.20)) * 100));
+    }
+
+    function computePackWh(vArr) {
+      return vArr.reduce((sum, v) => sum + (voltageToSoC(v) / 100) * CELL_CAP_AH * 3.7, 0);
+    }
+
+    function initSimulationState(vArr) {
+      voltages = [...vArr];
+      cellStates = ['Idle', 'Idle', 'Idle', 'Idle'];
+      heatWastedWh = 0;
+      initialTotalWh = computePackWh(voltages);
+      history = [[...voltages]];
+      renderCells();
+      updateMetrics();
+      drawChart();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnPassive').classList.toggle('selected', mode === 'passive');
+      document.getElementById('btnActive').classList.toggle('selected', mode === 'active');
+      if (!running) {
+        cellStates = ['Idle', 'Idle', 'Idle', 'Idle'];
+        renderCells();
+      }
+    }
+
+    function randomizeCells() {
+      stopSimulation();
+      savedInitial = [
+        +(3.45 + Math.random() * 0.72).toFixed(2),
+        +(3.45 + Math.random() * 0.72).toFixed(2),
+        +(3.45 + Math.random() * 0.72).toFixed(2),
+        +(3.45 + Math.random() * 0.72).toFixed(2)
+      ];
+      initSimulationState(savedInitial);
+    }
+
+    function resetToSavedInitial() {
+      stopSimulation();
+      initSimulationState(savedInitial);
+    }
+
+    function toggleSimulation() {
+      if (running) {
+        stopSimulation();
+      } else {
+        running = true;
+        const btn = document.getElementById('startStopBtn');
+        btn.textContent = 'Pause Balancing';
+        btn.style.background = '#dc2626';
+        timer = setInterval(stepSimulation, 140);
+      }
+    }
+
+    function stopSimulation() {
+      running = false;
+      clearInterval(timer);
+      const btn = document.getElementById('startStopBtn');
+      btn.textContent = 'Start Balancing';
+      btn.style.background = '#f26522';
+      cellStates = ['Idle', 'Idle', 'Idle', 'Idle'];
+      renderCells();
+    }
+
+    function stepSimulation() {
+      const vMax = Math.max(...voltages);
+      const vMin = Math.min(...voltages);
+      const delta = vMax - vMin;
+
+      // Convergence threshold = 0.01V
+      if (delta <= 0.01) {
+        stopSimulation();
+        cellStates = ['Balanced', 'Balanced', 'Balanced', 'Balanced'];
+        renderCells();
+        return;
+      }
+
+      if (mode === 'passive') {
+        // Passive: Bleed all cells above vMin + 0.008V
+        for (let i = 0; i < 4; i++) {
+          if (voltages[i] > vMin + 0.008) {
+            const drop = Math.min(0.014, (voltages[i] - vMin) * 0.18);
+            const energyLost = (drop / 1.0) * CELL_CAP_AH * 3.7;
+            voltages[i] = +(voltages[i] - drop).toFixed(4);
+            heatWastedWh += energyLost;
+            cellStates[i] = 'Bleeding (Heat)';
+          } else {
+            cellStates[i] = 'Target Min';
+          }
+        }
+      } else {
+        // Active: Transfer energy from highest cell to lowest cell with ~92% efficiency
+        const maxIdx = voltages.indexOf(vMax);
+        const minIdx = voltages.indexOf(vMin);
+        const transfer = Math.min(0.016, delta * 0.22);
+        const eff = 0.92;
+
+        const energyMoved = (transfer / 1.0) * CELL_CAP_AH * 3.7;
+        voltages[maxIdx] = +(voltages[maxIdx] - transfer).toFixed(4);
+        voltages[minIdx] = +(voltages[minIdx] + transfer * eff).toFixed(4);
+        heatWastedWh += energyMoved * (1 - eff);
+
+        for (let i = 0; i < 4; i++) {
+          if (i === maxIdx) cellStates[i] = 'Donating Charge';
+          else if (i === minIdx) cellStates[i] = 'Receiving Charge';
+          else cellStates[i] = 'Standby';
+        }
+      }
+
+      history.push([...voltages]);
+      if (history.length > 75) history.shift();
+
+      renderCells();
+      updateMetrics();
+      drawChart();
+    }
+
+    function handleSliderChange(idx, val) {
+      if (running) stopSimulation();
+      voltages[idx] = parseFloat(val);
+      savedInitial = [...voltages];
+      heatWastedWh = 0;
+      initialTotalWh = computePackWh(voltages);
+      history = [[...voltages]];
+      renderCells();
+      updateMetrics();
+      drawChart();
+    }
+
+    function renderCells() {
+      const grid = document.getElementById('cellsGrid');
+      grid.innerHTML = voltages.map((v, i) => {
+        const soc = voltageToSoC(v);
+        const st = cellStates[i];
+        let cardClass = '';
+        let badgeClass = '';
+        let fillColor = '#2c729e';
+
+        if (st.includes('Bleeding')) {
+          cardClass = 'bleeding';
+          badgeClass = 'badge-bleed';
+          fillColor = '#ef4444';
+        } else if (st.includes('Donating')) {
+          cardClass = 'donating';
+          badgeClass = 'badge-donate';
+          fillColor = '#3b82f6';
+        } else if (st.includes('Receiving')) {
+          cardClass = 'receiving';
+          badgeClass = 'badge-receive';
+          fillColor = '#22c55e';
+        } else if (st === 'Balanced') {
+          badgeClass = 'badge-receive';
+          fillColor = '#16a34a';
+        }
+
+        return `
+          <div class="cell-card ${cardClass}">
+            <div style="font-weight:700; color:#1e293b; margin-bottom:6px;">Cell ${i + 1}</div>
+            <div class="battery-cap"></div>
+            <div class="battery-body">
+              <div class="battery-fill" style="height:${soc}%; background:${fillColor};"></div>
+            </div>
+            <div style="font-size:18px; font-weight:700; color:var(--vlab-blue);">${v.toFixed(3)} V</div>
+            <div style="font-size:13px; color:#64748b;">SoC: ${soc.toFixed(1)}%</div>
+            <div class="cell-status-badge ${badgeClass}">${st}</div>
+            <input type="range" class="cell-slider" min="3.20" max="4.20" step="0.01"
+              value="${v.toFixed(2)}" oninput="handleSliderChange(${i}, this.value)" title="Adjust Cell ${i + 1} Voltage" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMetrics() {
+      const vMax = Math.max(...voltages);
+      const vMin = Math.min(...voltages);
+      const delta = vMax - vMin;
+      const currentWh = computePackWh(voltages);
+      const eff = initialTotalWh > 0 ? Math.max(0, Math.min(100, (currentWh / initialTotalWh) * 100)) : 100;
+
+      document.getElementById('metricDelta').textContent = `${delta.toFixed(3)} V`;
+      document.getElementById('metricEnergy').textContent = `${currentWh.toFixed(1)} Wh`;
+      document.getElementById('metricHeat').textContent = `${heatWastedWh.toFixed(2)} Wh`;
+      document.getElementById('metricEff').textContent = `${eff.toFixed(1)}%`;
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('voltageChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines (3.2V to 4.2V)
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#64748b';
+
+      for (let v = 3.2; v <= 4.21; v += 0.2) {
+        const y = h - 20 - ((v - 3.2) / 1.0) * (h - 35);
+        ctx.beginPath();
+        ctx.moveTo(42, y);
+        ctx.lineTo(w - 10, y);
+        ctx.stroke();
+        ctx.fillText(v.toFixed(1) + 'V', 6, y + 4);
+      }
+
+      if (history.length < 1) return;
+      const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'];
+
+      for (let c = 0; c < 4; c++) {
+        ctx.strokeStyle = colors[c];
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        history.forEach((point, idx) => {
+          const x = 42 + (idx / Math.max(1, history.length - 1)) * (w - 55);
+          const y = h - 20 - ((point[c] - 3.2) / 1.0) * (h - 35);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      document.getElementById('fbMsg').style.display = 'block';
+    }
+
+    // Initialize simulation on page load
+    initSimulationState(savedInitial);
+  </script>
+</body>
+</html>
