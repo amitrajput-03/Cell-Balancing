@@ -205,6 +205,25 @@
       margin-bottom: 8px;
     }
 
+    /* Reference Links Styling */
+    .ref-list li {
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .ref-link {
+      color: var(--vlab-blue);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--vlab-blue);
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .ref-link:hover {
+      color: var(--vlab-orange);
+      border-bottom-color: var(--vlab-orange);
+    }
+
     /* Comparison Table */
     table.vlab-table {
       width: 100%;
@@ -482,6 +501,37 @@
       color: #7f1d1d;
     }
 
+    /* Reason / Explanation Box */
+    .quiz-reason {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .quiz-reason.reason-right {
+      display: block;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      color: #14532d;
+    }
+
+    .quiz-reason.reason-wrong {
+      display: block;
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .quiz-reason.reason-unanswered {
+      display: block;
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      color: #78350f;
+    }
+
     .score-banner {
       padding: 14px 18px;
       border-radius: 8px;
@@ -586,18 +636,18 @@
         <p>Without a Battery Management System (BMS) balancing circuit, the weakest cell hits the under-voltage cut-off early during discharge, and the strongest cell hits the over-voltage limit early during charging—reducing overall usable pack capacity.</p>
 
         <h2 class="sec-title">2. Passive Cell Balancing Strategy</h2>
-        <p>Passive balancing uses a switched shunt resistor connected in parallel with each cell. The control algorithm identifies cells with higher voltage than the lowest cell (beyond a threshold $\Delta V_{th}$) and turns on their respective MOSFET switches to bleed excess energy as heat.</p>
+        <p>Passive balancing uses a switched shunt resistor connected in parallel with each cell. The control algorithm identifies cells with higher voltage than the lowest cell (beyond a threshold &Delta;V<sub>th</sub>) and turns on their respective MOSFET switches to bleed excess energy as heat.</p>
         <ul>
-          <li><strong>Control Law:</strong> If $V_i - V_{min} &gt; \Delta V_{th}$, activate bleed switch $S_i$.</li>
-          <li><strong>Power Dissipated:</strong> $P_{loss} = \sum \frac{V_i^2}{R_{bleed}}$</li>
+          <li><strong>Control Law:</strong> If V<sub>i</sub> &minus; V<sub>min</sub> &gt; &Delta;V<sub>th</sub>, activate bleed switch S<sub>i</sub>.</li>
+          <li><strong>Power Dissipated:</strong> P<sub>loss</sub> = &Sigma; (V<sub>i</sub><sup>2</sup> / R<sub>bleed</sub>)</li>
           <li><strong>Key Trait:</strong> Simple and low-cost, but wastes surplus energy as thermal heat and balances slowly.</li>
         </ul>
 
         <h2 class="sec-title">3. Active Cell Balancing Strategy</h2>
         <p>Active balancing transfers charge directly from higher-SoC cells to lower-SoC cells using non-dissipative energy storage elements such as switched capacitors, inductors (buck-boost converters), or flyback transformers.</p>
         <ul>
-          <li><strong>Control Law:</strong> Route charge from $V_{max}$ cell(s) to $V_{min}$ cell(s) until $|V_{max} - V_{min}| \le \Delta V_{th}$.</li>
-          <li><strong>Transfer Efficiency:</strong> Typically $85\%$ to $95\%$, preserving pack energy and minimizing heat generation.</li>
+          <li><strong>Control Law:</strong> Route charge from V<sub>max</sub> cell(s) to V<sub>min</sub> cell(s) until |V<sub>max</sub> &minus; V<sub>min</sub>| &le; &Delta;V<sub>th</sub>.</li>
+          <li><strong>Transfer Efficiency:</strong> Typically 85% to 95%, preserving pack energy and minimizing heat generation.</li>
         </ul>
 
         <h2 class="sec-title">4. Comparison Summary</h2>
@@ -641,7 +691,7 @@
 
       <!-- 3. PRETEST -->
       <section id="pretest" class="tab-section">
-        <p>Answer the following <strong>10 multiple-choice questions</strong> to test your foundational knowledge before performing the simulation.</p>
+        <p>Answer the following <strong>10 multiple-choice questions</strong> to test your foundational knowledge before performing the simulation. Click <strong>Submit Pretest</strong> to see right/wrong feedback with detailed reasons.</p>
         <div id="pretest-container"></div>
         <button class="btn btn-primary" onclick="gradeQuiz('pretest')">Submit Pretest</button>
         <button class="btn btn-outline" onclick="resetQuiz('pretest')" style="margin-left:8px;">Reset</button>
@@ -654,10 +704,10 @@
         <ol>
           <li>Navigate to the <strong>Simulation</strong> tab from the left sidebar.</li>
           <li>Set initial cell voltages for <strong>Cell 1 to Cell 4</strong> (between <code>3.20 V</code> and <code>4.20 V</code>) using the sliders or click <strong>"Random Imbalance"</strong> to create a realistic mismatch.</li>
-          <li>Select <strong>Passive Balancing</strong> mode first and observe the initial Voltage Spread ($\Delta V = V_{max} - V_{min}$).</li>
+          <li>Select <strong>Passive Balancing</strong> mode first and observe the initial Voltage Spread (&Delta;V = V<sub>max</sub> &minus; V<sub>min</sub>).</li>
           <li>Click <strong>"Start Balancing"</strong> and observe how higher-voltage cells turn red (bleeding energy via resistors), lowering their voltage toward the lowest cell while heat loss increases.</li>
           <li>Note the final balanced pack voltage, time taken, heat wasted, and balancing efficiency.</li>
-          <li>Click <strong>"Reset Same Initial State"</strong> to restore the exact same initial cell voltages.</li>
+          <li>Click <strong>"Reset Same State"</strong> to restore the exact same initial cell voltages.</li>
           <li>Switch the control strategy to <strong>Active Balancing</strong> and click <strong>"Start Balancing"</strong>.</li>
           <li>Observe how energy moves from high-voltage cells (blue) to low-voltage cells (green), bringing all cells to the average voltage with higher usable pack energy and minimal heat loss.</li>
         </ol>
@@ -724,7 +774,7 @@
 
       <!-- 6. POSTTEST -->
       <section id="posttest" class="tab-section">
-        <p>Complete the <strong>10 post-experiment assessment questions</strong> based on your simulation observations.</p>
+        <p>Complete the <strong>10 post-experiment assessment questions</strong> based on your simulation observations. Click <strong>Submit Posttest</strong> to view right/wrong status and explanations.</p>
         <div id="posttest-container"></div>
         <button class="btn btn-primary" onclick="gradeQuiz('posttest')">Submit Posttest</button>
         <button class="btn btn-outline" onclick="resetQuiz('posttest')" style="margin-left:8px;">Reset</button>
@@ -733,12 +783,51 @@
 
       <!-- 7. REFERENCES -->
       <section id="references" class="tab-section">
-        <h2 class="sec-title">Books &amp; Technical References</h2>
-        <ul>
-          <li>Gregory L. Plett, <em>Battery Management Systems, Volume I &amp; II: Equivalent-Circuit Methods</em>, Artech House.</li>
-          <li>Andrea Davide, <em>Battery Management Systems for Large Lithium-Ion Battery Packs</em>, Artech House.</li>
-          <li>J. Cao, N. Schofield, and A. Emadi, "Battery balancing methods: A comprehensive review," <em>IEEE Vehicle Power and Propulsion Conference (VPPC)</em>.</li>
-          <li>M. Daowd et al., "Passive and active battery balancing comparison based on MATLAB simulation," <em>IEEE Vehicle Power and Propulsion Conference</em>.</li>
+        <h2 class="sec-title">Standard Textbooks</h2>
+        <ul class="ref-list">
+          <li>
+            Gregory L. Plett,
+            <a class="ref-link" href="https://us.artechhouse.com/Battery-Management-Systems-Volume-I-Battery-Modeling-P2019.aspx" target="_blank" rel="noopener noreferrer">
+              <em>Battery Management Systems, Volume I: Battery Modeling</em>
+            </a> &amp;
+            <a class="ref-link" href="https://us.artechhouse.com/Battery-Management-Systems-Volume-II-Equivalent-Circuit-Methods-P2020.aspx" target="_blank" rel="noopener noreferrer">
+              <em>Volume II: Equivalent-Circuit Methods</em>
+            </a>, Artech House.
+          </li>
+          <li>
+            Davide Andrea,
+            <a class="ref-link" href="https://us.artechhouse.com/Battery-Management-Systems-for-Large-Lithium-Ion-Battery-Packs-P1395.aspx" target="_blank" rel="noopener noreferrer">
+              <em>Battery Management Systems for Large Lithium-Ion Battery Packs</em>
+            </a>, Artech House.
+          </li>
+        </ul>
+
+        <h2 class="sec-title">IEEE Research Papers &amp; Balancing Techniques</h2>
+        <ul class="ref-list">
+          <li>
+            J. Cao, N. Schofield, and A. Emadi,
+            <a class="ref-link" href="https://ieeexplore.ieee.org/document/4677669" target="_blank" rel="noopener noreferrer">
+              "Battery balancing methods: A comprehensive review"
+            </a>, <em>IEEE Vehicle Power and Propulsion Conference (VPPC)</em>.
+          </li>
+          <li>
+            M. Daowd, N. Omar, P. Van Den Bossche, and J. Van Mierlo,
+            <a class="ref-link" href="https://ieeexplore.ieee.org/document/6064392" target="_blank" rel="noopener noreferrer">
+              "Passive and active battery balancing comparison based on MATLAB simulation"
+            </a>, <em>IEEE Vehicle Power and Propulsion Conference (VPPC)</em>.
+          </li>
+          <li>
+            Texas Instruments Application Report,
+            <a class="ref-link" href="https://www.ti.com/lit/an/slua959a/slua959a.pdf" target="_blank" rel="noopener noreferrer">
+              <em>Passive vs. Active Cell Balancing in Battery Management Systems (SLUA959A)</em>
+            </a>, TI Technical Library.
+          </li>
+          <li>
+            Analog Devices Technical Article,
+            <a class="ref-link" href="https://www.analog.com/en/resources/technical-articles/active-cell-balancing-extends-run-time-and-lifetime-of-large-series-connected-battery-stacks.html" target="_blank" rel="noopener noreferrer">
+              <em>Active Cell Balancing Extends Run Time and Lifetime of Large Series-Connected Battery Stacks</em>
+            </a>, Analog Devices.
+          </li>
         </ul>
       </section>
 
@@ -792,7 +881,7 @@
       document.getElementById('sidebar').classList.toggle('collapsed');
     });
 
-    /* ---------------- 10 PRETEST & 10 POSTTEST QUESTIONS ---------------- */
+    /* ---------------- 10 PRETEST & 10 POSTTEST QUESTIONS WITH REASONS ---------------- */
     const quizData = {
       pretest: [
         {
@@ -803,7 +892,8 @@
             "To convert DC voltage directly into AC voltage",
             "To eliminate the need for a battery charger"
           ],
-          ans: 1
+          ans: 1,
+          reason: "Cells in series carry the exact same current, so small differences in capacity, internal resistance, or temperature cause their State of Charge (SoC) and voltages to drift apart over cycles."
         },
         {
           q: "2. What happens to excess energy in a passive cell balancing circuit?",
@@ -813,12 +903,14 @@
             "It is dissipated as heat through a bleed resistor",
             "It is fed back into the AC power grid"
           ],
-          ans: 2
+          ans: 2,
+          reason: "Passive balancing switches a shunt resistor in parallel with higher-voltage cells, converting their surplus electrical energy directly into thermal heat (P = V²/R)."
         },
         {
           q: "3. Which electronic switch is most commonly used in passive balancing circuits?",
           opts: ["MOSFET", "Thyristor (SCR)", "TRIAC", "Relay coil"],
-          ans: 0
+          ans: 0,
+          reason: "Low-Rds(on) MOSFETs (internal to the BMS IC or external) are compact, fast, voltage-controlled, and ideal for switching low-voltage cell bleed paths."
         },
         {
           q: "4. Which components are typically used in active cell balancing topologies?",
@@ -828,7 +920,8 @@
             "Zener diodes and fuses only",
             "Step-down AC transformers only"
           ],
-          ans: 1
+          ans: 1,
+          reason: "Active balancing relies on non-dissipative energy-storage elements—such as switched capacitors, buck-boost inductors, or flyback transformers—to shuttle charge between cells."
         },
         {
           q: "5. What happens if one cell in a series string reaches full charge (4.2V) before the others without balancing?",
@@ -838,7 +931,8 @@
             "The battery capacity doubles",
             "Internal resistance becomes zero"
           ],
-          ans: 1
+          ans: 1,
+          reason: "To prevent overcharging and thermal runaway in the strongest cell, the BMS cuts off charging as soon as any single cell hits 4.2 V, leaving weaker cells partially uncharged."
         },
         {
           q: "6. Which balancing strategy has lower hardware cost and simpler circuit design?",
@@ -848,7 +942,8 @@
             "Passive bleed-resistor balancing",
             "Bidirectional DC-DC active balancing"
           ],
-          ans: 2
+          ans: 2,
+          reason: "Passive balancing requires only one bleed resistor and one MOSFET per cell, avoiding bulky magnetic components, gate drivers, and complex control algorithms."
         },
         {
           q: "7. In passive balancing, all cells are eventually brought down to match which cell?",
@@ -858,12 +953,14 @@
             "Double the pack average voltage",
             "Zero volts"
           ],
-          ans: 1
+          ans: 1,
+          reason: "Because passive circuits can only discharge (bleed) cells and cannot add charge, higher cells must be drained down to match the voltage of the lowest cell."
         },
         {
           q: "8. What is the typical balancing current range in standard passive BMS circuits?",
           opts: ["50 mA to 200 mA", "10 A to 25 A", "50 A to 100 A", "1 µA to 5 µA"],
-          ans: 0
+          ans: 0,
+          reason: "Passive balancing currents are intentionally kept low (50 mA–200 mA) to limit I²R heat generation on the BMS printed circuit board."
         },
         {
           q: "9. Which parameter is commonly monitored by the BMS controller to trigger balancing?",
@@ -873,7 +970,8 @@
             "Vehicle tire speed",
             "Coolant color"
           ],
-          ans: 0
+          ans: 0,
+          reason: "The BMS continuously measures each cell's terminal voltage (and estimates SoC) to detect when the spread (Vmax − Vmin) exceeds the balancing threshold."
         },
         {
           q: "10. What major thermal challenge is associated with passive cell balancing?",
@@ -883,7 +981,8 @@
             "Magnetic core saturation",
             "High-frequency EMI radiation"
           ],
-          ans: 1
+          ans: 1,
+          reason: "All bled energy becomes heat in the shunt resistors, creating hotspots on the BMS PCB that can accelerate cell aging if not thermally managed."
         }
       ],
       posttest: [
@@ -895,7 +994,8 @@
             "Both ended at 0 V",
             "Active balancing lowered all cells below the minimum cell"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Active balancing redistributes energy from high cells to low cells, converging near the pack average voltage, whereas passive balancing drains all cells down to the lowest cell voltage."
         },
         {
           q: "2. During Active Balancing in the simulation, what happened to the lowest-voltage cell?",
@@ -905,7 +1005,8 @@
             "Its voltage increased by receiving energy from higher-voltage cells",
             "It was disconnected permanently"
           ],
-          ans: 2
+          ans: 2,
+          reason: "In active mode, the lowest-voltage cell (highlighted in green) acts as the energy receiver, rising in voltage and SoC as charge is transferred from the highest cell."
         },
         {
           q: "3. Why is 'Heat Wasted' significantly higher in Passive Balancing than in Active Balancing?",
@@ -915,7 +1016,8 @@
             "Because passive balancing runs at 1000 V",
             "Because active balancing destroys excess charge"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Passive balancing burns 100% of the removed energy as resistor heat, while active balancing transfers ~92% of that energy into weaker cells, losing only small switching/conduction losses."
         },
         {
           q: "4. Which balancing strategy is better suited for high-capacity Electric Vehicle (EV) battery packs where range and thermal limits are critical?",
@@ -925,7 +1027,8 @@
             "No balancing at all",
             "Manual fuse replacement"
           ],
-          ans: 1
+          ans: 1,
+          reason: "Large EV packs benefit from active balancing because its higher current (1 A–5 A+) balances large Ah cells quickly without wasting driving range or overheating the battery enclosure."
         },
         {
           q: "5. What defines the stopping condition (convergence threshold) of a cell balancing control algorithm?",
@@ -935,7 +1038,8 @@
             "When all cells reach 0% SoC",
             "When charging current exceeds 500 A"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Balancing stops once the difference between the highest and lowest cell voltages (ΔV) enters a narrow deadband (e.g., ≤ 10 mV) to prevent unnecessary switching oscillations."
         },
         {
           q: "6. In a switched-capacitor active balancing topology, how does charge move between non-adjacent cells?",
@@ -945,7 +1049,8 @@
             "Through wireless RF waves",
             "It cannot move between non-adjacent cells"
           ],
-          ans: 0
+          ans: 0,
+          reason: "In standard adjacent switched-capacitor circuits, charge shuttles sequentially from cell to cell across switching cycles, which is why multi-tier or inductor/transformer topologies are faster for distant cells."
         },
         {
           q: "7. What is a Hybrid Cell Balancing strategy?",
@@ -955,7 +1060,8 @@
             "Balancing cells only once a year",
             "Connecting all cells in parallel permanently"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Hybrid architectures combine module-level active balancing (for large mismatches) with cell-level passive balancing (for low-cost fine trimming), optimizing cost and efficiency."
         },
         {
           q: "8. Why can Active Balancing operate effectively during both charging and discharging states?",
@@ -965,7 +1071,8 @@
             "Because cell voltage becomes constant during discharge",
             "It actually works only when the battery is disconnected"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Active balancing moves energy directly from stronger cells to weaker cells inside the pack, extending runtime during discharge as well as maximizing capacity during charge."
         },
         {
           q: "9. What is the main trade-off when choosing Active Balancing over Passive Balancing?",
@@ -975,7 +1082,8 @@
             "Higher resistor heat dissipation",
             "Shorter battery cycle life"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Active balancing requires inductors/transformers, bidirectional MOSFETs, current sensors, and PWM controllers, significantly increasing Bill-of-Materials (BOM) cost and design complexity."
         },
         {
           q: "10. Based on the simulation metrics, how does Active Balancing improve usable pack energy?",
@@ -985,7 +1093,8 @@
             "By increasing the nominal voltage rating of the charger",
             "By reducing the number of cells in series"
           ],
-          ans: 0
+          ans: 0,
+          reason: "Since series pack discharge stops when the weakest cell hits cut-off, raising the weak cell's SoC with conserved energy directly increases the total extractable Wh of the pack."
         }
       ]
     };
@@ -1000,6 +1109,7 @@
               <input type="radio" name="${type}-q-${qIdx}" value="${oIdx}" /> ${opt}
             </label>
           `).join('')}
+          <div class="quiz-reason" id="${type}-reason-${qIdx}"></div>
         </div>
       `).join('');
     }
@@ -1009,20 +1119,32 @@
       const list = quizData[type];
       list.forEach((item, qIdx) => {
         const selected = document.querySelector(`input[name="${type}-q-${qIdx}"]:checked`);
+        const reasonBox = document.getElementById(`${type}-reason-${qIdx}`);
+
         item.opts.forEach((_, oIdx) => {
           const lbl = document.getElementById(`${type}-opt-${qIdx}-${oIdx}`);
           lbl.classList.remove('correct-ans', 'wrong-ans');
           if (oIdx === item.ans) lbl.classList.add('correct-ans');
         });
+
+        reasonBox.className = 'quiz-reason';
         if (selected) {
           const val = parseInt(selected.value, 10);
           if (val === item.ans) {
             score++;
+            reasonBox.classList.add('reason-right');
+            reasonBox.innerHTML = `<strong>&#10004; Right!</strong> <strong>Reason:</strong> ${item.reason}`;
           } else {
             document.getElementById(`${type}-opt-${qIdx}-${val}`).classList.add('wrong-ans');
+            reasonBox.classList.add('reason-wrong');
+            reasonBox.innerHTML = `<strong>&#10008; Wrong!</strong> (Correct Answer: <em>${item.opts[item.ans]}</em>)<br/><strong>Reason:</strong> ${item.reason}`;
           }
+        } else {
+          reasonBox.classList.add('reason-unanswered');
+          reasonBox.innerHTML = `<strong>&#9888; Not Answered!</strong> (Correct Answer: <em>${item.opts[item.ans]}</em>)<br/><strong>Reason:</strong> ${item.reason}`;
         }
       });
+
       const banner = document.getElementById(`${type}-score`);
       banner.style.display = 'block';
       banner.textContent = `Your Score: ${score} / ${list.length} (${Math.round((score / list.length) * 100)}%)`;
